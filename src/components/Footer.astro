@@ -1,5 +1,7 @@
 ---
 import { siteConfig } from '@/config';
+import { type Locale, lt, navUrl } from '@/utils/i18n';
+import { tOpt } from '@/i18n/strings';
 import Icon from './Icon.astro';
 
 const currentYear = new Date().getFullYear();
@@ -9,8 +11,23 @@ const showProfilePicture = siteConfig.profilePicture.enabled && siteConfig.profi
 const profilePicture = siteConfig.profilePicture;
 const footerEnabled = siteConfig.footer.enabled;
 
+// Locale-aware footer links (Impressum, Datenschutz/Privacy Policy). Derive locale
+// from URL — same pattern as Header (PageLayout/404 don't always propagate lang).
+// navUrl + lt are shared resolvers in @/utils/i18n (ADR-005 Decision 4).
+function deriveLocaleFromPath(path: string): Locale {
+  if (path === '/en' || path === '/en/' || path.startsWith('/en/')) return 'en';
+  return 'de';
+}
+const urlLocale: Locale = deriveLocaleFromPath(Astro.url.pathname);
+const legalLinks = (siteConfig.navigation.footer ?? []).map(p => ({
+  ...p,
+  url: navUrl(p, urlLocale),
+  label: tOpt(urlLocale, p.i18nKey, p.title),
+}));
+const showLegalLinks = legalLinks.length > 0;
+
 // Replace placeholder with actual author name
-const footerContent = siteConfig.footer.content.replace('{author}', siteConfig.author);
+const footerContent = lt(urlLocale, siteConfig.footer.content).replace('{author}', siteConfig.author);
 
 // Size and style classes for profile picture
 const getProfilePictureClasses = (size: string, style: string) => {
@@ -46,14 +63,14 @@ const getProfilePictureClasses = (size: string, style: string) => {
           >
             <img
               src={profilePicture.image}
-              alt={profilePicture.alt}
+              alt={lt(urlLocale, profilePicture.alt)}
               class={getProfilePictureClasses(profilePicture.size, profilePicture.style)}
             />
           </a>
         ) : (
           <img
             src={profilePicture.image}
-            alt={profilePicture.alt}
+            alt={lt(urlLocale, profilePicture.alt)}
             class={getProfilePictureClasses(profilePicture.size, profilePicture.style)}
           />
         )}
@@ -79,6 +96,28 @@ const getProfilePictureClasses = (size: string, style: string) => {
       </div>
     )}
     
+    <!-- Legal links (Impressum, Datenschutz/Privacy Policy) -->
+    {showLegalLinks && (
+      <nav class="flex justify-center mb-3" aria-label="Footer legal links">
+        <ul class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-primary-500 dark:text-primary-400">
+          {legalLinks.map((link, i) => (
+            <>
+              {i > 0 && <li aria-hidden="true" class="text-primary-300 dark:text-primary-600">·</li>}
+              <li>
+                <a
+                  href={link.url}
+                  class="hover:text-highlight-600 dark:hover:text-highlight-400 transition-colors"
+                  aria-label={`Navigate to ${link.label}`}
+                >
+                  {link.label}
+                </a>
+              </li>
+            </>
+          ))}
+        </ul>
+      </nav>
+    )}
+
     <!-- Footer content and social icons on same line -->
     {footerEnabled && (
       <div class={`text-center ${showSocialIcons ? 'md:flex md:justify-between md:items-center' : ''}`}>
@@ -118,14 +157,14 @@ const getProfilePictureClasses = (size: string, style: string) => {
               >
                 <img
                   src={profilePicture.image}
-                  alt={profilePicture.alt}
+                  alt={lt(urlLocale, profilePicture.alt)}
                   class={getProfilePictureClasses(profilePicture.size, profilePicture.style)}
                 />
               </a>
             ) : (
               <img
                 src={profilePicture.image}
-                alt={profilePicture.alt}
+                alt={lt(urlLocale, profilePicture.alt)}
                 class={getProfilePictureClasses(profilePicture.size, profilePicture.style)}
               />
             )}
