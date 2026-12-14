@@ -1,5 +1,6 @@
 ---
 title: Vault CMS Guide
+lang: en
 date: 2026-04-29
 description: How to use this Obsidian vault as a content management system.
 tags:

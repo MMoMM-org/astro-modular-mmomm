@@ -3,24 +3,26 @@ import { getCollection } from 'astro:content';
 import { siteConfig } from '@/config';
 import { generatePageSEO } from '@/utils/seo';
 import { shouldShowPost, sortPostsByDate, extractTags } from '@/utils/markdown';
-import { getLocalisedPosts } from '@/utils/i18n';
+import { type Locale, getLocalisedPosts, lt } from '@/utils/i18n';
 import { optimizePostImagePath } from '@/utils/images';
+import { t } from '@/i18n/strings';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PostCard from '@/components/PostCard.astro';
 import Tags from '@/components/Tags.astro';
 import Pagination from '@/components/Pagination.astro';
 import Icon from '@/components/Icon.astro';
 
-// Get special content for posts page
-let postsPageContent;
+const lang = 'de' as Locale;
+
+// Get special content for posts page (DE variant — locale-keyed since
+// ADR-005 Phase C, 2026-05-12).
+let postsPageData = null;
 try {
-  postsPageContent = await getCollection('special', ({ slug }) => slug === 'posts');
+  postsPageData = (await getEntry('special', `${lang}/posts`)) ?? null;
 } catch (error) {
   // Fallback if special collection doesn't exist or posts.md doesn't exist
-  postsPageContent = [];
+  postsPageData = null;
 }
-
-const postsPageData = postsPageContent.length > 0 ? postsPageContent[0] : null;
 
 // Get query parameters
 const url = new URL(Astro.request.url);
@@ -55,14 +57,14 @@ const allTags = extractTags(sortedPosts);
 
 // Generate SEO data
 const pageTitle = selectedTag
-  ? `Posts tagged "${selectedTag}"`
-  : (postsPageData?.data.title || 'All Posts');
+  ? `${t(lang, 'posts.postsTagged')} "${selectedTag}"`
+  : (postsPageData?.data.title || t(lang, 'posts.allPosts'));
 const pageDescription = selectedTag
-  ? `All posts tagged with "${selectedTag}"`
-  : (postsPageData?.data.description || `Browse all ${totalPosts} posts on ${siteConfig.title}`);
+  ? `${t(lang, 'posts.allPostsTagged')} "${selectedTag}"`
+  : (postsPageData?.data.description || `${t(lang, 'posts.allPosts')} — ${lt(lang, siteConfig.title)}`);
 
 const seoData = {
-  title: `${pageTitle} | ${siteConfig.title}`,
+  title: `${pageTitle} | ${lt(lang, siteConfig.title)}`,
   description: pageDescription,
   canonical: Astro.url.href,
   ogType: 'website' as const
@@ -133,13 +135,13 @@ const pagination = {
         <p class="text-base text-primary-600 dark:text-primary-300">
           {selectedTag ? (
             <>
-              Showing <strong>{filteredPosts.length}</strong> posts tagged with
+              {t(lang, 'posts.showingPrefix')} <strong>{filteredPosts.length}</strong> {t(lang, 'posts.postsTaggedWith')}
               <span class="inline-flex items-center px-2 py-1 bg-highlight-100 dark:bg-highlight-900/30 text-highlight-800 dark:text-highlight-200 rounded text-sm font-medium ml-1">
                 #{selectedTag}
               </span>
             </>
           ) : (
-            <>Explore all <strong>{totalPosts}</strong> posts</>
+            <>{t(lang, 'posts.exploreAllPrefix')} <strong>{totalPosts}</strong> {t(lang, 'posts.postsNoun')}</>
           )}
         </p>
 
@@ -150,7 +152,7 @@ const pagination = {
               class="inline-flex items-center text-sm text-primary-600 dark:text-primary-300 hover:text-primary-800 dark:hover:text-primary-200 transition-colors"
             >
               <Icon name="arrow-left" class="w-4 h-4 mr-1" />
-              Show all posts
+              {t(lang, 'posts.showAllPosts')}
             </a>
           </div>
         )}
@@ -169,10 +171,10 @@ const pagination = {
               </div>
 
               <!-- Pagination -->
-              <Pagination pagination={pagination} baseUrl={baseUrl} />
+              <Pagination pagination={pagination} baseUrl={baseUrl} lang="de" />
             </>
           ) : selectedTag ? (
-            <!-- No posts for selected tag -->
+            /* No posts for selected tag */
             <div class="text-center py-16">
               <Icon name="tag" class="w-16 h-16 text-primary-400 dark:text-primary-500 mx-auto mb-6" />
               <h2 class="font-semibold text-primary-900 dark:text-primary-50 mb-4">
@@ -184,7 +186,7 @@ const pagination = {
               </p>
             </div>
           ) : (
-            <!-- No posts at all -->
+            /* No posts at all */
             <div class="text-center py-16">
               <Icon name="file-text" class="w-16 h-16 text-primary-400 dark:text-primary-500 mx-auto mb-6" />
               <h2 class="text-2xl font-semibold text-primary-900 dark:text-primary-50 mb-4">

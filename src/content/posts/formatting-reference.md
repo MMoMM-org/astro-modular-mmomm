@@ -1,5 +1,6 @@
 ---
 title: Formatting Reference
+lang: en
 date: 2025-09-07
 description: Explore all the markdown, extended markdown, and other features available in this blog theme. For Obsidian-specific embeds, check the Obsidian embeds post.
 tags:

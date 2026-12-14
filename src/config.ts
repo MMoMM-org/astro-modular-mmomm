@@ -1,5 +1,5 @@
 // Site configuration with TypeScript types
-import type { NavigationItem } from "./types";
+import type { Locale, LocalisedString, NavigationItem } from "./types";
 
 // Aspect ratio options for post cards
 export type AspectRatio = 
@@ -14,14 +14,15 @@ export type AspectRatio =
 export interface SiteConfig {
   // Site Information
   site: string;
-  title: string;
+  title: LocalisedString;
   /** Homepage-specific meta title. Falls back to title if empty. */
-  homepageTitle: string;
-  description: string;
+  homepageTitle: LocalisedString;
+  description: LocalisedString;
   author: string;
-  language: string;
+  locales: readonly Locale[];
+  defaultLocale: Locale;
   faviconThemeAdaptive: boolean;
-  defaultOgImageAlt: string;
+  defaultOgImageAlt: LocalisedString;
   
   // Global Settings
   theme: "minimal" | "oxygen" | "atom" | "ayu" | "catppuccin" | "charcoal" | "dracula" | "everforest" | "flexoki" | "gruvbox" | "macos" | "nord" | "obsidian" | "rose-pine" | "sky" | "solarized" | "things" | "custom";
@@ -45,7 +46,7 @@ export interface SiteConfig {
   };
   footer: {
     enabled: boolean;
-    content: string;
+    content: LocalisedString;
     showSocialIconsInFooter: boolean;
   };
   // [CONFIG:HIDE_SCROLL_BAR]
@@ -84,7 +85,7 @@ export interface SiteConfig {
   profilePicture: {
     enabled: boolean;
     image: string;
-    alt: string;
+    alt: LocalisedString;
     size: "sm" | "md" | "lg";
     url?: string;
     placement: "footer" | "header";
@@ -97,6 +98,8 @@ export interface SiteConfig {
     style: "minimal" | "traditional";
     showMobileMenu: boolean;
     pages: NavigationItem[];
+    /** Legal / secondary links rendered in the Footer (e.g. Impressum, Privacy Policy). */
+    footer?: NavigationItem[];
     social: Array<{ title: string; url: string; icon: string }>;
   };
   
@@ -183,21 +186,29 @@ export interface SiteConfig {
 export const siteConfig: SiteConfig = {
   // Site Information
   // [CONFIG:SITE_URL]
-  site: "https://astro-modular.netlify.app",
+  site: "https://www.mmomm.org",
   // [CONFIG:SITE_TITLE]
-  title: "Astro Modular",
+  title: { de: "MingleMangleOfMyMind", en: "MingleMangleOfMyMind" },
   // [CONFIG:HOMEPAGE_TITLE]
-  homepageTitle: "",
+  homepageTitle: { de: "", en: "" },
   // [CONFIG:SITE_DESCRIPTION]
-  description: "A flexible blog theme designed for Obsidian users.",
+  description: {
+    de: "PKM, Obsidian, MiYo, AI und anderes Gedöns",
+    en: "PKM, Obsidian, MiYo, AI, and other oddments",
+  },
   // [CONFIG:SITE_AUTHOR]
-  author: "David V. Kimball",
-  // [CONFIG:SITE_LANGUAGE]
-  language: "en",
+  author: "Marcus Breiden",
+  // [CONFIG:LOCALES]
+  locales: ['de', 'en'] as const,
+  // [CONFIG:DEFAULT_LOCALE]
+  defaultLocale: 'de',
   // [CONFIG:FAVICON_THEME_ADAPTIVE]
   faviconThemeAdaptive: true, // If true, favicon switches between favicon-dark.png and favicon-light.png based on browser's system theme preference. If false, always uses favicon.png
   // [CONFIG:DEFAULT_OG_IMAGE_ALT]
-  defaultOgImageAlt: "Astro Modular logo.", // Alt text for the default Open Graph image, public/open-graph.png
+  defaultOgImageAlt: {
+    de: "MingleMangleOfMyMind logo.",
+    en: "MingleMangleOfMyMind logo.",
+  }, // Alt text for the default Open Graph image, public/open-graph.png
 
   // Global Settings
   // [CONFIG:THEME]
@@ -234,7 +245,10 @@ export const siteConfig: SiteConfig = {
     // [CONFIG:FOOTER_ENABLED]
     enabled: true,
     // [CONFIG:FOOTER_CONTENT]
-    content: `© 2026 {author}. Built with the <a href="https://github.com/davidvkimball/astro-modular" target="_blank">Astro Modular</a> theme.`,
+    content: {
+      de: `© 2026 {author}. Gebaut mit <a href="https://github.com/MMoMM-org/astro-modular-mmomm" target="_blank">astro-modular-mmomm</a><br>(ein zweisprachiger Fork von <a href="https://github.com/davidvkimball/astro-modular" target="_blank">Astro Modular</a>).`,
+      en: `© 2026 {author}. Built with <a href="https://github.com/MMoMM-org/astro-modular-mmomm" target="_blank">astro-modular-mmomm</a><br>(a bilingual fork of <a href="https://github.com/davidvkimball/astro-modular" target="_blank">Astro Modular</a>).`,
+    },
     // [CONFIG:FOOTER_SHOW_SOCIAL_ICONS]
     showSocialIconsInFooter: true,
   },
@@ -246,7 +260,7 @@ export const siteConfig: SiteConfig = {
   featureButton: "mode", // "mode" | "graph" | "theme" | "none"
   deployment: {
     // [CONFIG:DEPLOYMENT_PLATFORM]
-    platform: "netlify", // "netlify" | "vercel" | "github-pages" | "cloudflare-workers" - sets redirect configuration for the chosen platform (Cloudflare Workers uses Workers-compatible config)
+    platform: "github-pages", // "netlify" | "vercel" | "github-pages" | "cloudflare-workers" - sets redirect configuration for the chosen platform (Cloudflare Workers uses Workers-compatible config)
   },
 
   // Command Palette
@@ -290,17 +304,17 @@ export const siteConfig: SiteConfig = {
   // Profile Picture
   profilePicture: {
     // [CONFIG:PROFILE_PICTURE_ENABLED]
-    enabled: false, 
+    enabled: true,
     // [CONFIG:PROFILE_PICTURE_IMAGE]
     image: "/profile.jpg", // Path to your profile image (place in public/ directory)
     // [CONFIG:PROFILE_PICTURE_ALT]
-    alt: "Profile picture",
+    alt: { de: "Profilbild", en: "Profile picture" },
     // [CONFIG:PROFILE_PICTURE_SIZE]
     size: "md", // "sm" (32px), "md" (48px), or "lg" (64px) - only affects footer placement
     // [CONFIG:PROFILE_PICTURE_URL]
     url: "", // Optional
     // [CONFIG:PROFILE_PICTURE_PLACEMENT]
-    placement: "footer", // "footer" or "header"
+    placement: "header", // "footer" or "header"
     // [CONFIG:PROFILE_PICTURE_STYLE]
     style: "circle", // "circle", "square", or "none"
   },
@@ -314,27 +328,45 @@ export const siteConfig: SiteConfig = {
     // [CONFIG:NAVIGATION_SHOW_MOBILE_MENU]
     showMobileMenu: true,
     // [CONFIG:NAVIGATION_PAGES]
+    // title acts as the canonical (default-locale) label and as fallback if i18nKey is unknown.
+    // urlByLocale overrides the URL per-locale when slugs differ across locales
+    // (per ADR-005 Decision 4 + bilingual page slugs from ADR-004).
+    // /now/ is a regular bilingual page pair (src/content/pages/{de,en}/now.md)
+    // since ADR-005 Phase C (2026-05-12); same slug both locales so no urlByLocale.
+    // Comments must live ABOVE `pages:` (not inside the array) so the
+    // astro-modular-settings plugin's in-place serializer preserves them.
     pages: [
-      { title: "Posts", url: "/posts/" },
-      { title: "Projects", url: "/projects/" },
-      { title: "Docs", url: "/docs/" },
-      { title: "About", url: "/about/",
-        children: [
-          { title: "Privacy Policy", url: "/privacy-policy/" }
-        ] },
-      { title: "GitHub", url: "https://github.com/davidvkimball/astro-modular" }
+      { title: "Beiträge", i18nKey: "nav.posts", url: "/posts/" },
+      { title: "Videos", i18nKey: "nav.videos", url: "/videos/" },
+      { title: "Jetzt", i18nKey: "nav.now", url: "/now/" },
+      { title: "Über mich", i18nKey: "nav.about", url: "/ueber-mich/", urlByLocale: { en: "/en/about/" } }
+    ],
+    // [CONFIG:NAVIGATION_FOOTER]
+    footer: [
+      { title: "Impressum", i18nKey: "nav.impressum", url: "/impressum/" },
+      { title: "Datenschutz", i18nKey: "nav.privacy", url: "/datenschutz/", urlByLocale: { en: "/en/privacy-policy/" } }
     ],
     // [CONFIG:NAVIGATION_SOCIAL]
     social: [
       {
-        title: "X",
-        url: "https://x.com/davidvkimball",
-        icon: "x-twitter",
+        title: "GitHub",
+        url: "https://github.com/MMoMM-org",
+        icon: "github",
       },
       {
-        title: "GitHub",
-        url: "https://github.com/davidvkimball",
-        icon: "github",
+        title: "LinkedIn",
+        url: "https://www.linkedin.com/in/marcusbreiden/",
+        icon: "linkedin",
+      },
+      {
+        title: "YouTube",
+        url: "https://www.youtube.com/@mmomm-org",
+        icon: "youtube",
+      },
+      {
+        title: "Xing",
+        url: "https://www.xing.com/profile/Marcus_Breiden",
+        icon: "xing",
       },
     ],
   },
@@ -342,9 +374,9 @@ export const siteConfig: SiteConfig = {
   // Optional Content Types - Enable/disable optional content sections (takes priority over homeOptions)
   optionalContentTypes: {
     // [CONFIG:OPTIONAL_CONTENT_TYPES_PROJECTS]
-    projects: true, // Enable projects section
+    projects: false, // Enable projects section — disabled per ADR-004 Decision 5 (no projects content)
     // [CONFIG:OPTIONAL_CONTENT_TYPES_DOCS]
-    docs: true, // Enable documentation section
+    docs: false, // Enable documentation section — disabled per ADR-004 Decision 5 (no docs content)
   },
 
   // Home Options
@@ -365,13 +397,13 @@ export const siteConfig: SiteConfig = {
     },
     projects: {
       // [CONFIG:HOME_OPTIONS_PROJECTS_ENABLED]
-      enabled: true, // Show featured projects on homepage
+      enabled: false, // Show featured projects on homepage
       // [CONFIG:HOME_OPTIONS_PROJECTS_COUNT]
       count: 2, // Number of projects to show
     },
     docs: {
       // [CONFIG:HOME_OPTIONS_DOCS_ENABLED]
-      enabled: true, // Show featured docs on homepage
+      enabled: false, // Show featured docs on homepage
       // [CONFIG:HOME_OPTIONS_DOCS_COUNT]
       count: 3, // Number of docs to show
     },
@@ -614,11 +646,23 @@ function validateSiteConfig(config: SiteConfig): { isValid: boolean; errors: str
   if (!config.site || !config.site.startsWith('http')) {
     errors.push('Site URL is missing or invalid. Please set a complete URL like "https://yourdomain.com" in the site field.');
   }
-  if (!config.title || config.title.trim() === '') {
-    errors.push('Site title is required and cannot be empty. Set a descriptive title for your blog.');
+  if (!config.title || typeof config.title !== 'object') {
+    errors.push('Site title is required as a LocalisedString { de: "...", en: "..." }. Set a descriptive title for each locale.');
+  } else {
+    for (const locale of config.locales) {
+      if (!config.title[locale] || config.title[locale].trim() === '') {
+        errors.push(`Site title is missing or empty for locale "${locale}". Set title.${locale} to a descriptive title.`);
+      }
+    }
   }
-  if (!config.description || config.description.trim() === '') {
-    errors.push('Site description is required and cannot be empty. Set a brief description of your blog.');
+  if (!config.description || typeof config.description !== 'object') {
+    errors.push('Site description is required as a LocalisedString { de: "...", en: "..." }. Set a description for each locale.');
+  } else {
+    for (const locale of config.locales) {
+      if (!config.description[locale] || config.description[locale].trim() === '') {
+        errors.push(`Site description is missing or empty for locale "${locale}". Set description.${locale} to a brief description.`);
+      }
+    }
   }
   if (!config.author || config.author.trim() === '') {
     errors.push('Author name is required and cannot be empty. Set your name or the blog author.');
@@ -725,17 +769,35 @@ function validateSiteConfig(config: SiteConfig): { isValid: boolean; errors: str
     errors.push('Featured post slug is required when type is "featured". Set homeOptions.featuredPost.slug to the post slug (the part after /posts/ in the URL).');
   }
 
-  // Language validation
-  if (!config.language || !config.language.match(/^[a-z]{2}(-[A-Z]{2})?$/)) {
-    errors.push('Language must be a valid language code like "en" or "en-US". Current value is invalid.');
+  // Locale validation (ADR-005 Decision 2)
+  if (!Array.isArray(config.locales) || config.locales.length === 0) {
+    errors.push('locales must be a non-empty array of locale codes (e.g. ["de", "en"]).');
+  } else {
+    for (const locale of config.locales) {
+      if (typeof locale !== 'string' || !locale.match(/^[a-z]{2}(-[A-Z]{2})?$/)) {
+        errors.push(`Each locale must be a valid language code like "en" or "en-US". "${String(locale)}" is invalid.`);
+      }
+    }
+    if (!config.defaultLocale || !config.locales.includes(config.defaultLocale)) {
+      errors.push(`defaultLocale must be one of the values in locales. Currently "${String(config.defaultLocale)}" is not in [${config.locales.join(', ')}].`);
+    }
   }
 
   // Footer validation
   if (typeof config.footer.enabled !== 'boolean') {
     errors.push('Footer enabled setting must be a boolean value (true or false).');
   }
-  if (config.footer.enabled && (!config.footer.content || config.footer.content.trim() === '')) {
-    errors.push('Footer content is required when footer is enabled. Set footer.content to your footer text.');
+  if (config.footer.enabled) {
+    if (!config.footer.content || typeof config.footer.content !== 'object') {
+      errors.push('Footer content is required when footer is enabled. Set footer.content to a LocalisedString { de: "...", en: "..." }.');
+    } else {
+      for (const locale of config.locales) {
+        const value = config.footer.content[locale];
+        if (!value || value.trim() === '') {
+          errors.push(`Footer content is missing or empty for locale "${locale}". Set footer.content.${locale} to your footer text.`);
+        }
+      }
+    }
   }
   if (typeof config.footer.showSocialIconsInFooter !== 'boolean') {
     errors.push('Footer social icons setting must be a boolean value (true or false).');
@@ -746,8 +808,15 @@ function validateSiteConfig(config: SiteConfig): { isValid: boolean; errors: str
     if (!config.profilePicture.image || config.profilePicture.image.trim() === '') {
       errors.push('Profile picture image path is required when profilePicture.enabled is true. Set profilePicture.image to the path of your image (e.g., "/profile.jpg" in the public/ directory).');
     }
-    if (!config.profilePicture.alt || config.profilePicture.alt.trim() === '') {
-      errors.push('Profile picture alt text is required when profilePicture.enabled is true. Set profilePicture.alt to describe your profile picture for accessibility.');
+    if (!config.profilePicture.alt || typeof config.profilePicture.alt !== 'object') {
+      errors.push('Profile picture alt text is required when profilePicture.enabled is true. Set profilePicture.alt to a LocalisedString { de: "...", en: "..." }.');
+    } else {
+      for (const locale of config.locales) {
+        const value = config.profilePicture.alt[locale];
+        if (!value || value.trim() === '') {
+          errors.push(`Profile picture alt text is missing or empty for locale "${locale}".`);
+        }
+      }
     }
     if (!['sm', 'md', 'lg'].includes(config.profilePicture.size)) {
       errors.push(`Profile picture size must be "sm" (32px), "md" (48px), or "lg" (64px). Current value "${config.profilePicture.size}" is invalid.`);

@@ -1,5 +1,6 @@
 ---
 title: About
+lang: en
 description: Learn more about Astro Modular and the philosophy behind its design approach.
 noIndex: false
 hideTOC: false

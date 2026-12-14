@@ -1,5 +1,6 @@
 ---
 title: Getting Started
+lang: en
 date: 2025-09-06
 description: Quick start guide for Astro Modular - get your blog running in minutes. This will walk you through Vault CMS and the particulars of this theme.
 tags:

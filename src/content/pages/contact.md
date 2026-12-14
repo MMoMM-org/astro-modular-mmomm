@@ -1,5 +1,6 @@
 ---
 title: Contact
+lang: en
 description: Contact me.
 noIndex: false
 hideTOC: false
