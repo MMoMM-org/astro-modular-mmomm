@@ -1,5 +1,6 @@
 ---
 title: Obsidian Embeds Demo
+lang: en
 date: 2025-09-09
 description: Demonstration of Obsidian-style embeds.
 tags:

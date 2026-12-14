@@ -1,5 +1,6 @@
 ---
 title: Privacy Policy
+lang: en
 description: This privacy policy explains how your information is collected, used, and protected when you visit this website.
 noIndex: true
 hideTOC: false
