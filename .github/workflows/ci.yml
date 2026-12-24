@@ -1,0 +1,56 @@
+name: CI
+
+# Builds the theme on every pull request to master and on every push to it,
+# so a broken build or a type error shows up before merge (#15). Same
+# toolchain as the site's ci.yml in MMoMM-org/mmomm; keep the pinned actions
+# of both in step (Dependabot bumps them).
+#
+# `astro check` fails on any type error (0 since #13); hints don't fail it.
+# The job name stays "CI" — it is the required check (mmomm-baseline).
+# No perf or timing tests here: they never gate a required check.
+#
+# pnpm 11 refuses packages younger than 24h (minimumReleaseAge). A pull
+# request that bumps to a fresh release fails "Install dependencies" until
+# the release is a day old; re-run the job then.
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check
+        run: pnpm exec astro check
+
+      - name: Build
+        run: pnpm build
